@@ -1,22 +1,32 @@
 import { Link } from 'react-router-dom'
-import { Zap, Lightbulb, PenTool, Calendar, ArrowRight, Check } from 'lucide-react'
-import Button from '../components/ui/Button'
+import { 
+  Lightbulb, 
+  PenTool, 
+  Calendar, 
+  ArrowRight, 
+  Check,
+  Sparkles,
+  Users,
+  Zap
+} from 'lucide-react'
+import { Button } from '../components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
 
 const features = [
   {
+    name: 'AI Content Ideation',
+    description: 'Generate endless content ideas with AI-powered creativity.',
     icon: Lightbulb,
-    title: 'AI Content Ideation',
-    description: 'Generate fresh content ideas and catchy headlines based on your keywords and topics.',
   },
   {
+    name: 'Smart Drafting',
+    description: 'Create initial drafts in seconds, then refine to perfection.',
     icon: PenTool,
-    title: 'AI Content Drafting',
-    description: 'Create initial drafts for social media posts, articles, and email snippets instantly.',
   },
   {
+    name: 'Intelligent Scheduling',
+    description: 'Post at optimal times for maximum engagement.',
     icon: Calendar,
-    title: 'Smart Scheduling',
-    description: 'Schedule posts across platforms at optimal times for maximum engagement.',
   },
 ]
 
@@ -26,11 +36,13 @@ const pricing = [
     price: '$0',
     description: 'Perfect for getting started',
     features: [
-      '5 AI generations per month',
-      'Basic scheduling',
-      '1 social platform',
-      'Community support',
+      '10 AI generations per month',
+      '5 scheduled posts',
+      'Basic content templates',
+      'Email support',
     ],
+    cta: 'Get started',
+    popular: false,
   },
   {
     name: 'Pro',
@@ -38,11 +50,13 @@ const pricing = [
     description: 'For serious content creators',
     features: [
       'Unlimited AI generations',
-      'Advanced scheduling',
-      'All social platforms',
-      'Analytics & insights',
+      'Unlimited scheduled posts',
+      'Advanced analytics',
+      'Content repurposing tools',
       'Priority support',
+      'Custom templates',
     ],
+    cta: 'Start free trial',
     popular: true,
   },
   {
@@ -52,157 +66,184 @@ const pricing = [
     features: [
       'Everything in Pro',
       'Team collaboration',
-      'Brand management',
-      'Advanced analytics',
-      'Custom integrations',
+      'Brand voice training',
+      'Advanced integrations',
+      'Dedicated success manager',
+      'Custom onboarding',
     ],
+    cta: 'Contact sales',
+    popular: false,
   },
 ]
 
-export default function LandingPage() {
+const LandingPage = () => {
   return (
-    <div className="min-h-screen bg-bg">
-      {/* Navigation */}
-      <nav className="container py-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
-              <Zap className="w-5 h-5 text-white" />
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center">
+              <Sparkles className="h-8 w-8 text-accent" />
+              <span className="ml-2 text-xl font-bold">ContentSpark</span>
             </div>
-            <span className="text-xl font-semibold text-text-primary">ContentSpark</span>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            <Link to="/auth" className="text-text-secondary hover:text-text-primary transition-colors">
-              Sign In
-            </Link>
-            <Button as={Link} to="/auth">
-              Get Started
-            </Button>
+            <nav className="hidden md:flex space-x-8">
+              <a href="#features" className="text-muted-foreground hover:text-foreground">Features</a>
+              <a href="#pricing" className="text-muted-foreground hover:text-foreground">Pricing</a>
+              <a href="#about" className="text-muted-foreground hover:text-foreground">About</a>
+            </nav>
+            <div className="flex space-x-4">
+              <Link to="/auth">
+                <Button variant="ghost">Sign in</Button>
+              </Link>
+              <Link to="/auth">
+                <Button>Get started</Button>
+              </Link>
+            </div>
           </div>
         </div>
-      </nav>
+      </header>
 
       {/* Hero Section */}
-      <section className="container py-20 text-center">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-5xl font-bold leading-tight text-text-primary mb-6">
+      <section className="py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto text-center">
+          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight mb-6">
             Ignite your content creation with{' '}
             <span className="text-accent">AI-powered</span> ideation
           </h1>
-          <p className="text-xl text-text-secondary mb-8 leading-relaxed">
-            Generate fresh content ideas, draft compelling posts, and schedule them for maximum engagement. 
-            Transform your content strategy with the power of AI.
+          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
+            Generate unlimited content ideas, draft posts instantly, and schedule them for maximum engagement. 
+            Transform your content strategy today.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" as={Link} to="/auth">
-              Start Creating <ArrowRight className="w-5 h-5 ml-2" />
-            </Button>
-            <Button variant="outline" size="lg">
-              Watch Demo
+            <Link to="/auth">
+              <Button size="lg" className="w-full sm:w-auto">
+                Start creating for free
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
+            <Button variant="outline" size="lg" className="w-full sm:w-auto">
+              Watch demo
             </Button>
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="container py-20">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl font-semibold text-text-primary mb-4">
-            Everything you need to create amazing content
-          </h2>
-          <p className="text-text-secondary max-w-2xl mx-auto">
-            From ideation to publication, ContentSpark provides all the tools you need 
-            to streamline your content creation workflow.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-8">
-          {features.map((feature) => {
-            const Icon = feature.icon
-            return (
-              <div key={feature.title} className="text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-6">
-                  <Icon className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold text-text-primary mb-3">
-                  {feature.title}
-                </h3>
-                <p className="text-text-secondary">
-                  {feature.description}
-                </p>
-              </div>
-            )
-          })}
+      <section id="features" className="py-20 px-4 sm:px-6 lg:px-8 bg-muted/50">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-bold mb-4">Everything you need to create amazing content</h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Our AI-powered platform helps you overcome creative blocks and streamline your content workflow.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {features.map((feature) => {
+              const Icon = feature.icon
+              return (
+                <Card key={feature.name} className="text-center">
+                  <CardHeader>
+                    <div className="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mx-auto mb-4">
+                      <Icon className="h-6 w-6 text-accent" />
+                    </div>
+                    <CardTitle>{feature.name}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <CardDescription className="text-base">
+                      {feature.description}
+                    </CardDescription>
+                  </CardContent>
+                </Card>
+              )
+            })}
+          </div>
         </div>
       </section>
 
       {/* Pricing Section */}
-      <section className="container py-20">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl font-semibold text-text-primary mb-4">
-            Simple, transparent pricing
-          </h2>
-          <p className="text-text-secondary">
-            Choose the plan that fits your content creation needs
-          </p>
+      <section id="pricing" className="py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-bold mb-4">Simple, transparent pricing</h2>
+            <p className="text-xl text-muted-foreground">
+              Choose the plan that's right for you. Upgrade or downgrade at any time.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {pricing.map((plan) => (
+              <Card key={plan.name} className={`relative ${plan.popular ? 'border-accent shadow-lg' : ''}`}>
+                {plan.popular && (
+                  <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                    <span className="bg-accent text-white px-3 py-1 rounded-full text-sm font-medium">
+                      Most popular
+                    </span>
+                  </div>
+                )}
+                <CardHeader className="text-center">
+                  <CardTitle className="text-2xl">{plan.name}</CardTitle>
+                  <div className="mt-4">
+                    <span className="text-4xl font-bold">{plan.price}</span>
+                    <span className="text-muted-foreground">/month</span>
+                  </div>
+                  <CardDescription>{plan.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3 mb-6">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-center">
+                        <Check className="h-4 w-4 text-accent mr-3 flex-shrink-0" />
+                        <span className="text-sm">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link to="/auth" className="block">
+                    <Button 
+                      className="w-full" 
+                      variant={plan.popular ? 'default' : 'outline'}
+                    >
+                      {plan.cta}
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
+      </section>
 
-        <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-          {pricing.map((plan) => (
-            <div
-              key={plan.name}
-              className={`relative bg-surface rounded-xl p-8 shadow-card ${
-                plan.popular ? 'ring-2 ring-primary' : ''
-              }`}
-            >
-              {plan.popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <span className="bg-primary text-white px-3 py-1 rounded-full text-sm font-medium">
-                    Most Popular
-                  </span>
-                </div>
-              )}
-
-              <div className="text-center mb-8">
-                <h3 className="text-xl font-semibold text-text-primary mb-2">
-                  {plan.name}
-                </h3>
-                <div className="mb-2">
-                  <span className="text-4xl font-bold text-text-primary">{plan.price}</span>
-                  {plan.price !== '$0' && <span className="text-text-secondary">/month</span>}
-                </div>
-                <p className="text-text-secondary">{plan.description}</p>
-              </div>
-
-              <ul className="space-y-3 mb-8">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-center gap-3">
-                    <Check className="w-4 h-4 text-primary" />
-                    <span className="text-text-secondary">{feature}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Button
-                variant={plan.popular ? 'primary' : 'outline'}
-                className="w-full"
-                as={Link}
-                to="/auth"
-              >
-                Get Started
-              </Button>
-            </div>
-          ))}
+      {/* CTA Section */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-accent">
+        <div className="max-w-4xl mx-auto text-center">
+          <h2 className="text-3xl font-bold text-white mb-4">
+            Ready to transform your content strategy?
+          </h2>
+          <p className="text-xl text-white/90 mb-8">
+            Join thousands of creators who have already sparked their content with AI.
+          </p>
+          <Link to="/auth">
+            <Button size="lg" variant="secondary">
+              Start your free trial
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </Link>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="container py-12 border-t border-gray-200">
-        <div className="text-center text-text-secondary">
-          <p>&copy; 2024 ContentSpark. All rights reserved.</p>
+      <footer className="border-t py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-center mb-8">
+            <Sparkles className="h-8 w-8 text-accent" />
+            <span className="ml-2 text-xl font-bold">ContentSpark</span>
+          </div>
+          <div className="text-center text-muted-foreground">
+            <p>&copy; 2024 ContentSpark. All rights reserved.</p>
+          </div>
         </div>
       </footer>
     </div>
   )
 }
+
+export default LandingPage

@@ -1,137 +1,146 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
-import { Zap } from 'lucide-react'
-import { supabase } from '../lib/supabase'
-import { useAuthStore } from '../stores/authStore'
-import Button from '../components/ui/Button'
-import Input from '../components/ui/Input'
-import Card from '../components/ui/Card'
-import toast from 'react-hot-toast'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../contexts/AuthContext'
+import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
+import { Label } from '../components/ui/label'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
+import { useToast } from '../components/ui/use-toast'
+import { Sparkles } from 'lucide-react'
 
-export default function AuthPage() {
-  const { user } = useAuthStore()
-  const [isLogin, setIsLogin] = useState(true)
+const AuthPage = () => {
+  const [isSignUp, setIsSignUp] = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-  })
-
-  if (user) {
-    return <Navigate to="/app" replace />
-  }
+  
+  const { signUp, signIn } = useAuth()
+  const { toast } = useToast()
+  const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
 
     try {
-      if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: formData.email,
-          password: formData.password,
+      if (isSignUp) {
+        await signUp(email, password)
+        toast({
+          title: "Account created!",
+          description: "Please check your email to verify your account.",
         })
-        if (error) throw error
-        toast.success('Welcome back!')
       } else {
-        const { error } = await supabase.auth.signUp({
-          email: formData.email,
-          password: formData.password,
-        })
-        if (error) throw error
-        toast.success('Account created! Please check your email to verify.')
+        await signIn(email, password)
+        navigate('/dashboard')
       }
     } catch (error) {
-      toast.error(error.message)
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      })
     } finally {
       setLoading(false)
     }
   }
 
-  const handleChange = (e) => {
-    setFormData(prev => ({
-      ...prev,
-      [e.target.name]: e.target.value
-    }))
-  }
-
   return (
-    <div className="min-h-screen bg-bg flex items-center justify-center py-12 px-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-accent rounded-lg flex items-center justify-center">
-              <Zap className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-2xl font-semibold text-text-primary">ContentSpark</span>
-          </div>
-          <h1 className="text-2xl font-semibold text-text-primary">
-            {isLogin ? 'Welcome back' : 'Create your account'}
-          </h1>
-          <p className="text-text-secondary mt-2">
-            {isLogin 
-              ? 'Sign in to continue creating amazing content' 
-              : 'Start your content creation journey today'
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md space-y-8">
+        {/* Header */}
+        <div className="text-center">
+          <Link to="/" className="inline-flex items-center space-x-2">
+            <Sparkles className="h-8 w-8 text-accent" />
+            <span className="text-2xl font-bold">ContentSpark</span>
+          </Link>
+          <h2 className="mt-6 text-3xl font-bold">
+            {isSignUp ? 'Create your account' : 'Sign in to your account'}
+          </h2>
+          <p className="mt-2 text-muted-foreground">
+            {isSignUp 
+              ? 'Start creating amazing content with AI' 
+              : 'Welcome back! Please sign in to continue'
             }
           </p>
         </div>
 
         {/* Auth Form */}
-        <Card className="p-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
-              label="Email"
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Enter your email"
-              required
-            />
+        <Card>
+          <CardHeader>
+            <CardTitle>{isSignUp ? 'Sign up' : 'Sign in'}</CardTitle>
+            <CardDescription>
+              {isSignUp 
+                ? 'Enter your details to create your account'
+                : 'Enter your credentials to access your account'
+              }
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? 'Loading...' : (isSignUp ? 'Create account' : 'Sign in')}
+              </Button>
+            </form>
 
-            <Input
-              label="Password"
-              type="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              placeholder="Enter your password"
-              required
-            />
-
-            <Button
-              type="submit"
-              loading={loading}
-              className="w-full"
-            >
-              {isLogin ? 'Sign In' : 'Create Account'}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-text-secondary">
-              {isLogin ? "Don't have an account?" : 'Already have an account?'}
-              <button
-                type="button"
-                onClick={() => setIsLogin(!isLogin)}
-                className="ml-1 text-primary hover:underline font-medium"
-              >
-                {isLogin ? 'Sign up' : 'Sign in'}
-              </button>
-            </p>
-          </div>
+            <div className="mt-6 text-center text-sm">
+              {isSignUp ? (
+                <>
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => setIsSignUp(false)}
+                    className="text-accent hover:underline"
+                  >
+                    Sign in
+                  </button>
+                </>
+              ) : (
+                <>
+                  Don't have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => setIsSignUp(true)}
+                    className="text-accent hover:underline"
+                  >
+                    Sign up
+                  </button>
+                </>
+              )}
+            </div>
+          </CardContent>
         </Card>
 
-        {/* Demo credentials */}
-        <Card className="mt-4 p-4 bg-gray-50">
-          <p className="text-sm text-text-secondary text-center">
-            <strong>Demo credentials:</strong><br />
-            Email: demo@contentspark.com<br />
-            Password: demo123
+        {/* Demo Notice */}
+        <div className="text-center text-sm text-muted-foreground">
+          <p>
+            This is a demo application. Use any email and password to continue.
           </p>
-        </Card>
+        </div>
       </div>
     </div>
   )
 }
+
+export default AuthPage

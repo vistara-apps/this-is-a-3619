@@ -1,70 +1,65 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { useEffect } from 'react'
-import { useAuthStore } from './stores/authStore'
-import { supabase } from './lib/supabase'
-
-// Components
-import AppShell from './components/AppShell'
+import { Routes, Route } from 'react-router-dom'
+import { AuthProvider } from './contexts/AuthContext'
+import { Toaster } from './components/ui/toaster'
+import AppShell from './components/layout/AppShell'
 import LandingPage from './pages/LandingPage'
-import Dashboard from './pages/Dashboard'
-import Ideation from './pages/Ideation'
-import Drafting from './pages/Drafting'
-import Scheduler from './pages/Scheduler'
-import Settings from './pages/Settings'
 import AuthPage from './pages/AuthPage'
-
-// Protected Route Component
-function ProtectedRoute({ children }) {
-  const { user, loading } = useAuthStore()
-  
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full"></div>
-      </div>
-    )
-  }
-  
-  return user ? children : <Navigate to="/auth" replace />
-}
+import DashboardPage from './pages/DashboardPage'
+import IdeationPage from './pages/IdeationPage'
+import DraftingPage from './pages/DraftingPage'
+import SchedulerPage from './pages/SchedulerPage'
+import SettingsPage from './pages/SettingsPage'
+import ProtectedRoute from './components/auth/ProtectedRoute'
 
 function App() {
-  const { setUser, setLoading } = useAuthStore()
-
-  useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null)
-      setLoading(false)
-    })
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
-      setLoading(false)
-    })
-
-    return () => subscription.unsubscribe()
-  }, [setUser, setLoading])
-
   return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/auth" element={<AuthPage />} />
-      
-      {/* Protected Routes */}
-      <Route path="/app" element={
-        <ProtectedRoute>
-          <AppShell />
-        </ProtectedRoute>
-      }>
-        <Route index element={<Dashboard />} />
-        <Route path="ideation" element={<Ideation />} />
-        <Route path="drafting" element={<Drafting />} />
-        <Route path="scheduler" element={<Scheduler />} />
-        <Route path="settings" element={<Settings />} />
-      </Route>
-    </Routes>
+    <AuthProvider>
+      <div className="min-h-screen bg-background">
+        <Routes>
+          {/* Public routes */}
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          
+          {/* Protected routes */}
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <AppShell>
+                <DashboardPage />
+              </AppShell>
+            </ProtectedRoute>
+          } />
+          <Route path="/ideation" element={
+            <ProtectedRoute>
+              <AppShell>
+                <IdeationPage />
+              </AppShell>
+            </ProtectedRoute>
+          } />
+          <Route path="/drafting" element={
+            <ProtectedRoute>
+              <AppShell>
+                <DraftingPage />
+              </AppShell>
+            </ProtectedRoute>
+          } />
+          <Route path="/scheduler" element={
+            <ProtectedRoute>
+              <AppShell>
+                <SchedulerPage />
+              </AppShell>
+            </ProtectedRoute>
+          } />
+          <Route path="/settings" element={
+            <ProtectedRoute>
+              <AppShell>
+                <SettingsPage />
+              </AppShell>
+            </ProtectedRoute>
+          } />
+        </Routes>
+        <Toaster />
+      </div>
+    </AuthProvider>
   )
 }
 
